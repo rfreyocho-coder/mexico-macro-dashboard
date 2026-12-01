@@ -1,6 +1,6 @@
 # Verification
 
-Run: 2026-12-01 06:20 UTC. Dashboard data from refresh 2026-12-01T06:16:19+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
+Run: 2026-12-01 06:22 UTC. Dashboard data from refresh 2026-12-01T06:20:46+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
 
 | # | Chart | Result | Item | Dashboard | Source | Date | Source URL |
 |---|---|---|---|---|---|---|---|
