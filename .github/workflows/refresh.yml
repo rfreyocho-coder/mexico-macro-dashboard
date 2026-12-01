@@ -1,0 +1,49 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "30 19 * * *"   # daily 19:30 UTC (13:30 Monterrey), after Banxico publishes the FIX
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download, validate, write data/ (keeps last good data on failure)
+        id: update
+        env:
+          BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+          INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+        run: |
+          set +e
+          python update.py
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        run: python -m pytest -q test_data.py
+      - name: Commit data and log (GitHub Pages redeploys on push)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data logs
+          git commit -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ) (update exit ${{ steps.update.outputs.code }})" || echo "nothing to commit"
+          git push
+      - name: Fail the run if a source failed or tests failed
+        if: steps.update.outputs.code != '0' || steps.tests.outcome == 'failure'
+        run: |
+          echo "::error::update.py exit=${{ steps.update.outputs.code }}, tests=${{ steps.tests.outcome }} - see the refresh log above"
+          exit 1

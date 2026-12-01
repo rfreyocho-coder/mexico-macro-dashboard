@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mexico Macro Dashboard</title>
+<meta name="description" content="Is the Mexican peso overvalued? Eight primary-source indicators (Banxico, INEGI, BLS, U.S. Treasury, Federal Reserve, World Bank), refreshed daily.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f23; --muted:#5d6270; --line:#e3e1da; --grid:#ecebe6;
+  --accent:#0b6e4f; --mx:#0b6e4f; --us:#2f5aa8; --c3:#c0582b; --c4:#7a4bb0;
+  --pos:#1f8a4c; --neg:#c0392b; --band:rgba(11,110,79,.10); --warn-bg:#fff4d6; --warn-ink:#7a5600; --warn-line:#f0d58a;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121417; --card:#1b1e23; --ink:#e9e9ea; --muted:#a2a6b0; --line:#2c3038; --grid:#262a31;
+  --accent:#4cc08f; --mx:#4cc08f; --us:#7fa6ee; --c3:#f08a57; --c4:#b48ce8;
+  --pos:#4cc08f; --neg:#ef6b5b; --band:rgba(76,192,143,.13); --warn-bg:#3a3012; --warn-ink:#f3d27a; --warn-line:#5d4c1a;
+}}
+:root[data-theme="dark"]{
+  --bg:#121417; --card:#1b1e23; --ink:#e9e9ea; --muted:#a2a6b0; --line:#2c3038; --grid:#262a31;
+  --accent:#4cc08f; --mx:#4cc08f; --us:#7fa6ee; --c3:#f08a57; --c4:#b48ce8;
+  --pos:#4cc08f; --neg:#ef6b5b; --band:rgba(76,192,143,.13); --warn-bg:#3a3012; --warn-ink:#f3d27a; --warn-line:#5d4c1a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
+header h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+header .q{font-size:17px;color:var(--muted);margin:0 0 14px}
+.stamps{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.stamps b{color:var(--ink);font-family:"JetBrains Mono",monospace;font-weight:500}
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);font-size:14px}
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 26px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.vcard h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.vcard .big{font-size:22px;font-weight:700;margin:0 0 6px}
+.vcard p{margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 12px;min-width:0}
+.card h2{font-size:17px;margin:0 0 2px}
+.card .sub{font-size:13px;color:var(--muted);margin:0 0 6px}
+.card .read{font-size:13.5px;margin:6px 0 8px;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 6px 6px 0}
+.card .chart{height:330px}
+.card footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.card footer div{margin:2px 0}
+.card footer b{color:var(--ink);font-weight:600}
+.stale{display:none;margin:4px 0 6px;padding:6px 10px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);font-size:13px}
+.toggle{float:right;display:flex;gap:4px}
+.toggle button{font:12px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer}
+.toggle button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--muted);margin-top:26px}
+@media (max-width:900px){.grid,.verdict{grid-template-columns:1fr}.card .chart{height:290px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🇲🇽 Mexico Macro Dashboard</h1>
+  <p class="q">Is the Mexican peso overvalued, and what does that imply for investing and borrowing in Mexico, and for Banxico's room to cut rates?</p>
+  <div class="stamps">
+    <span>Last successful refresh: <b id="ts-utc">…</b> UTC · <b id="ts-mty">…</b> Monterrey</span>
+    <span>Last refresh attempt: <b id="ts-run">…</b> UTC</span>
+  </div>
+  <div class="banner" id="global-warn" style="display:none"></div>
+</header>
+
+<section class="verdict" id="verdict">
+  <div class="vcard"><h3>1 · Is the peso overvalued?</h3><div class="big" id="v1-big">…</div><p id="v1"></p></div>
+  <div class="vcard"><h3>2 · Investing and borrowing in Mexico</h3><div class="big" id="v2-big">…</div><p id="v2"></p></div>
+  <div class="vcard"><h3>3 · Banxico's room to cut</h3><div class="big" id="v3-big">…</div><p id="v3"></p></div>
+</section>
+
+<main class="grid" id="grid"></main>
+
+<p class="note">Educational tool for an International Finance course. Not investment advice. Data: Banco de México (SIE), INEGI (BIE), U.S. Bureau of Labor Statistics, U.S. Treasury, Federal Reserve (via FRED), World Bank (Pink Sheet). Methods and series IDs: <a href="https://github.com/rfreyocho-coder/mexico-macro-dashboard/blob/main/SERIES.md">SERIES.md</a> · checks: <a href="https://github.com/rfreyocho-coder/mexico-macro-dashboard/blob/main/VERIFICATION.md">VERIFICATION.md</a> · <a href="https://github.com/rfreyocho-coder/mexico-macro-dashboard/tree/main/logs">refresh logs</a>.</p>
+</div>
+
+<script>
+const BX = id => `https://www.banxico.org.mx/SieAPIRest/service/v1/series/${id}`;
+const BXW = c => `https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarCuadro&locale=es&idCuadro=${c}`;
+const IN = id => `https://www.inegi.org.mx/app/indicadores/?tm=0&ind=${id}`;
+const FR = id => `https://fred.stlouisfed.org/series/${id}`;
+const TSY = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve";
+const BLS = "https://data.bls.gov/timeseries/CUUR0000SA0";
+const WB = "https://www.worldbank.org/en/research/commodity-markets";
+
+const CHARTS = [
+ {key:"fx", n:1, title:"USD/MXN nominal exchange rate (FIX)",
+  sub:"Mexican pesos per 1 U.S. dollar · daily (business days) · 2005 to today",
+  read:"Up = more pesos per dollar = the peso depreciates. Down = the peso appreciates.",
+  src:[["Banxico SIE, FIX, series SF43718", BXW("CF102")]],
+  tf:"None (raw FIX as published by Banxico)."},
+ {key:"rer", n:2, title:"Bilateral real exchange rate, peso vs U.S. dollar",
+  sub:"Index, full-sample mean = 100 · monthly · Dec 1991 to latest common month",
+  read:"Above 100 = the peso is stronger in real terms than its 1991–today average (overvalued). Below 100 = cheaper than average (undervalued). Up = real appreciation of the peso.",
+  src:[["Banxico SIE FIX SF43718", BXW("CF102")],["INEGI INPC 910392", IN("910392")],["BLS CPI-U CUUR0000SA0", BLS]],
+  tf:"RER<sub>t</sub> = CPI_MX<sub>t</sub> / (E<sub>t</sub> × CPI_US<sub>t</sub>), E = monthly average of daily FIX (MXN per USD). Rebased: Index<sub>t</sub> = 100 × RER<sub>t</sub> / mean(RER) over the full sample. CPI_US is CPI-U NSA (1982-84 = 100), CPI_MX is INPC (2Q Jul 2018 = 100); base years cancel in the rebasing."},
+ {key:"inflation", n:3, title:"Headline and core CPI inflation",
+  sub:"Year-over-year %, monthly · 2015 to today · shaded: Banxico 2%–4% band, dashed: 3% target",
+  read:"Up = prices rising faster. Inside the shaded band = within Banxico's tolerance range; core above 3% limits room to cut.",
+  src:[["INEGI INPC general 910392", IN("910392")],["INEGI INPC subyacente (core) 910393", IN("910393")]],
+  tf:"YoY % = 100 × (INPC<sub>t</sub> / INPC<sub>t−12</sub> − 1), computed from the index levels (not seasonally adjusted)."},
+ {key:"policy", n:4, title:"Banxico target rate vs U.S. fed funds (upper bound)",
+  sub:"% per year · daily, plotted as steps at decision dates · 2008 to today",
+  read:"Up = tighter monetary policy. The gap between the two lines is the short-term carry that pays investors to hold pesos instead of dollars.",
+  src:[["Banxico SIE, target overnight rate SF61745", BXW("CF101")],["Federal Reserve via FRED: DFEDTARU (upper limit, since 16 Dec 2008)", FR("DFEDTARU")],["DFEDTAR (single target, before 16 Dec 2008)", FR("DFEDTAR")]],
+  tf:"None. Fed line = single target until 15 Dec 2008, then the upper limit of the target range. Only change dates are stored; values in between are carried forward."},
+ {key:"bonds", n:5, title:"10-year Mbono yield and spread vs 10-year U.S. Treasury",
+  sub:"Yields in % (left) · spread in basis points (right) · 2010 to today",
+  read:"Up in the spread = investors demand more to hold 10-year pesos than dollars (higher expected depreciation, inflation or risk). Up in the yield = costlier long-term peso borrowing.",
+  src:[["Banxico SIE, 10y fixed-rate Bono M, weekly auction yield SF44071", BXW("CF107")],["U.S. Treasury Daily Par Yield Curve, 10 Yr", TSY]],
+  tf:"Spread (bp) = 100 × (Mbono 10y auction yield − UST 10y par yield on the same date, or the previous Treasury business day). Banxico publishes the 10y yield only on auction dates (about every 4–6 weeks), so the Mbono line is not daily; the UST line is daily."},
+ {key:"activity", n:6, title:"Economic activity: IGAE and real GDP",
+  sub:"Year-over-year %, IGAE monthly, GDP quarterly · 2015 to today",
+  read:"Up = the economy is growing faster than a year earlier. Below 0 = output is smaller than a year ago.",
+  src:[["INEGI IGAE total, original series 737121", IN("737121")],["INEGI real GDP, original series, 2018 pesos 735879", IN("735879")]],
+  tf:"IGAE YoY % = 100 × (IGAE<sub>t</sub> / IGAE<sub>t−12</sub> − 1). GDP YoY % = 100 × (GDP<sub>q</sub> / GDP<sub>q−4</sub> − 1). Not seasonally adjusted series, so YoY removes seasonality. GDP plotted at the first month of each quarter."},
+ {key:"trade", n:7, title:"Goods trade balance",
+  sub:"USD millions per month · original (not seasonally adjusted) · 2015 to today",
+  read:"Up / above 0 = exports exceed imports (surplus). A falling balance means more dollars leave for imports than enter from exports.",
+  src:[["INEGI Balanza Comercial de Mercancías, total balance 897", IN("897")]],
+  tf:"Bars = monthly balance (exports − imports) as published. Line = 12-month moving average (own calculation)."},
+ {key:"commodities", n:8, title:"Commodities: Mexican crude oil mix and silver",
+  sub:"Index 2025 average = 100 (default) or USD levels · monthly · 2015 to today",
+  read:"Up = Mexico's main commodity exports earn more dollars, which tends to support the peso and public finances.",
+  src:[["Banxico SIE, Mexican crude oil mix SI744 (source: Pemex)", BX("SI744")],["World Bank Commodity Price Data (Pink Sheet), Silver", WB]],
+  tf:"Oil: monthly average of daily SI744 prices (USD per barrel; the latest month can be partial). Silver: monthly average, USD per troy ounce, as published. Index = 100 × price / average of the 12 months of 2025.", toggle:true},
+];
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const DATA = {}; let META = {};
+const fmtDate = s => s ? new Date(s + "T00:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric"}) : "n/a";
+const obsDate = (k,v) => !v ? "n/a" : /GDP/.test(k) ? `Q${Math.floor((+v.slice(5,7)-1)/3)+1} ${v.slice(0,4)}` : /monthly|INPC|CPI|RER|IGAE|Trade|Silver/.test(k) ? monthName(v) : fmtDate(v);
+const monthName = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",month:"short",year:"numeric"});
+
+function parseCSV(t){
+  const [h,...rows] = t.trim().split(/\r?\n/); const cols = h.split(",");
+  const out = Object.fromEntries(cols.map(c=>[c,[]]));
+  rows.forEach(r=>r.split(",").forEach((v,i)=>out[cols[i]].push(i===0 ? v : (v===""?null:+v))));
+  return out;
+}
+const pair = (d,col) => { const x=[],y=[]; d.date.forEach((t,i)=>{ if(d[col][i]!==null){x.push(t);y.push(d[col][i]);} }); return {x,y}; };
+
+function baseLayout(extra={}){
+  const ink=css("--ink"), grid=css("--grid"), muted=css("--muted");
+  return Object.assign({
+    margin:{l:52,r:extra.yaxis2?58:16,t:10,b:36}, paper_bgcolor:"rgba(0,0,0,0)", plot_bgcolor:"rgba(0,0,0,0)",
+    font:{family:"Inter, sans-serif", size:12, color:ink}, hovermode:"x unified",
+    xaxis:{gridcolor:grid, linecolor:grid, zeroline:false},
+    yaxis:{gridcolor:grid, linecolor:grid, zerolinecolor:muted, title:{font:{size:11,color:muted}}},
+    legend:{orientation:"h", y:1.12, x:0, font:{size:11}}, showlegend:true,
+  }, extra);
+}
+const CFG = {displaylogo:false, responsive:true, modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d"]};
+
+const DRAW = {
+ fx(){ const d=pair(DATA.fx,"usdmxn");
+  return [[{x:d.x,y:d.y,type:"scatter",mode:"lines",name:"USD/MXN FIX",line:{color:css("--mx"),width:1.4},hovertemplate:"%{y:.4f} MXN per USD<extra></extra>"}],
+          baseLayout({showlegend:false, yaxis:{...baseLayout().yaxis,title:{text:"MXN per USD"}}})]; },
+ rer(){ const d=pair(DATA.rer,"rer"), s=META.charts.rer.stats;
+  return [[{x:d.x,y:d.y,type:"scatter",mode:"lines",name:"RER index",line:{color:css("--mx"),width:1.8},hovertemplate:"%{y:.1f}<extra>RER (mean = 100)</extra>"},
+           {x:[s.max_date],y:[s.max],mode:"markers+text",type:"scatter",name:"Max",marker:{color:css("--neg"),size:9},text:[`Max ${s.max.toFixed(1)} (${monthName(s.max_date)})`],textposition:"top right",hoverinfo:"skip",showlegend:false},
+           {x:[s.min_date],y:[s.min],mode:"markers+text",type:"scatter",name:"Min",marker:{color:css("--us"),size:9},text:[`Min ${s.min.toFixed(1)} (${monthName(s.min_date)})`],textposition:"bottom right",hoverinfo:"skip",showlegend:false}],
+          baseLayout({showlegend:false, yaxis:{...baseLayout().yaxis,title:{text:"Index, sample mean = 100"}},
+           shapes:[{type:"line",xref:"paper",x0:0,x1:1,y0:100,y1:100,line:{color:css("--muted"),dash:"dash",width:1.2}}],
+           annotations:[{xref:"paper",x:0.30,y:100,yanchor:"top",xanchor:"left",text:"Sample mean = 100 (above = peso overvalued)",showarrow:false,bgcolor:css("--card"),font:{size:11,color:css("--muted")}},
+                        {x:d.x.at(-1),y:d.y.at(-1),text:`Latest ${d.y.at(-1).toFixed(1)}`,showarrow:true,arrowhead:0,ax:-30,ay:45,bgcolor:css("--card"),font:{size:11}}]})]; },
+ inflation(){ const h=pair(DATA.inflation,"headline_yoy"), c=pair(DATA.inflation,"core_yoy");
+  return [[{x:h.x,y:h.y,type:"scatter",mode:"lines",name:"Headline",line:{color:css("--mx"),width:2},hovertemplate:"%{y:.2f}%<extra>Headline</extra>"},
+           {x:c.x,y:c.y,type:"scatter",mode:"lines",name:"Core",line:{color:css("--c3"),width:2},hovertemplate:"%{y:.2f}%<extra>Core</extra>"}],
+          baseLayout({yaxis:{...baseLayout().yaxis,title:{text:"% YoY"}},
+           shapes:[{type:"rect",xref:"paper",x0:0,x1:1,y0:2,y1:4,fillcolor:css("--band"),line:{width:0},layer:"below"},
+                   {type:"line",xref:"paper",x0:0,x1:1,y0:3,y1:3,line:{color:css("--muted"),dash:"dash",width:1.2}}],
+           annotations:[{xref:"paper",x:0.01,y:4,yanchor:"bottom",xanchor:"left",showarrow:false,text:"Target 3% ± 1 pp",font:{size:11,color:css("--muted")}}]})]; },
+ policy(){ const m=pair(DATA.policy,"banxico_target"), f=pair(DATA.policy,"fed_upper");
+  return [[{x:m.x,y:m.y,type:"scatter",mode:"lines",line:{shape:"hv",color:css("--mx"),width:2},name:"Banxico target",hovertemplate:"%{y:.2f}%<extra>Banxico</extra>"},
+           {x:f.x,y:f.y,type:"scatter",mode:"lines",line:{shape:"hv",color:css("--us"),width:2},name:"Fed upper bound",hovertemplate:"%{y:.2f}%<extra>Fed upper</extra>"}],
+          baseLayout({yaxis:{...baseLayout().yaxis,title:{text:"% per year"},rangemode:"tozero"}})]; },
+ bonds(){ const m=pair(DATA.bonds,"mbono10"), s=pair(DATA.bonds,"spread_bp"), u=pair(DATA.ust10,"ust10");
+  return [[{x:u.x,y:u.y,type:"scatter",mode:"lines",name:"UST 10y (daily)",line:{color:css("--us"),width:1.2},hovertemplate:"%{y:.2f}%<extra>UST 10y</extra>"},
+           {x:m.x,y:m.y,type:"scatter",mode:"lines+markers",name:"Mbono 10y (auction)",line:{color:css("--mx"),width:1.6},marker:{size:4},hovertemplate:"%{y:.2f}%<extra>Mbono 10y</extra>"},
+           {x:s.x,y:s.y,type:"scatter",mode:"lines",name:"Spread (bp, right)",yaxis:"y2",line:{color:css("--c3"),width:1.4,dash:"dot"},hovertemplate:"%{y:.0f} bp<extra>Spread</extra>"}],
+          baseLayout({hovermode:"closest", yaxis:{...baseLayout().yaxis,title:{text:"Yield, %"}},
+           yaxis2:{overlaying:"y",side:"right",title:{text:"Spread, bp",font:{size:11,color:css("--muted")}},showgrid:false,rangemode:"tozero"}})]; },
+ activity(){ const i=pair(DATA.activity,"igae_yoy"), g=pair(DATA.activity,"gdp_yoy");
+  return [[{x:g.x,y:g.y,type:"bar",name:"Real GDP (quarterly)",marker:{color:css("--us"),opacity:.45},hovertemplate:"%{y:.2f}%<extra>GDP YoY</extra>"},
+           {x:i.x,y:i.y,type:"scatter",mode:"lines",name:"IGAE (monthly)",line:{color:css("--mx"),width:1.8},hovertemplate:"%{y:.2f}%<extra>IGAE YoY</extra>"}],
+          baseLayout({bargap:.05, yaxis:{...baseLayout().yaxis,title:{text:"% YoY"}}})]; },
+ trade(){ const b=pair(DATA.trade,"balance_usd_mn"), a=pair(DATA.trade,"avg12m");
+  return [[{x:b.x,y:b.y,type:"bar",name:"Monthly balance",marker:{color:b.y.map(v=>v>=0?css("--pos"):css("--neg"))},hovertemplate:"%{y:,.0f} USD mn<extra>Balance</extra>"},
+           {x:a.x,y:a.y,type:"scatter",mode:"lines",name:"12-month average",line:{color:css("--ink"),width:1.6},hovertemplate:"%{y:,.0f} USD mn<extra>12m avg</extra>"}],
+          baseLayout({yaxis:{...baseLayout().yaxis,title:{text:"USD millions"}}})]; },
+ commodities(mode="index"){ const D=DATA.commodities;
+  if(mode==="index"){ const o=pair(D,"oil_idx2025"), s=pair(D,"silver_idx2025");
+   return [[{x:o.x,y:o.y,type:"scatter",mode:"lines",name:"Oil mix (index)",line:{color:css("--ink"),width:1.8},hovertemplate:"%{y:.1f}<extra>Oil, 2025=100</extra>"},
+            {x:s.x,y:s.y,type:"scatter",mode:"lines",name:"Silver (index)",line:{color:css("--c4"),width:1.8},hovertemplate:"%{y:.1f}<extra>Silver, 2025=100</extra>"}],
+           baseLayout({yaxis:{...baseLayout().yaxis,title:{text:"Index, 2025 avg = 100"}},
+            shapes:[{type:"line",xref:"paper",x0:0,x1:1,y0:100,y1:100,line:{color:css("--muted"),dash:"dash",width:1}}]})]; }
+  const o=pair(D,"oil_usd_bbl"), s=pair(D,"silver_usd_oz");
+  return [[{x:o.x,y:o.y,type:"scatter",mode:"lines",name:"Oil mix, USD/bbl (left)",line:{color:css("--ink"),width:1.8},hovertemplate:"$%{y:.2f}/bbl<extra>Oil mix</extra>"},
+           {x:s.x,y:s.y,type:"scatter",mode:"lines",name:"Silver, USD/troy oz (right)",yaxis:"y2",line:{color:css("--c4"),width:1.8},hovertemplate:"$%{y:.2f}/oz<extra>Silver</extra>"}],
+          baseLayout({yaxis:{...baseLayout().yaxis,title:{text:"USD per barrel"}},
+           yaxis2:{overlaying:"y",side:"right",showgrid:false,title:{text:"USD per troy oz",font:{size:11,color:css("--muted")}}}})]; },
+};
+
+let commMode = "index";
+function render(key){ const [tr,lay] = key==="commodities" ? DRAW.commodities(commMode) : DRAW[key](); Plotly.react("chart-"+key, tr, lay, CFG); }
+
+function buildCards(){
+  const g = document.getElementById("grid");
+  CHARTS.forEach(c=>{
+    const m = META.charts[c.key] || {};
+    const latest = Object.entries(m.latest||{}).map(([k,v])=>`${k}: <b>${obsDate(k,v)}</b>`).join(" · ");
+    const el = document.createElement("article"); el.className="card"; el.id="card-"+c.key;
+    el.innerHTML = `
+      ${c.toggle?`<div class="toggle"><button class="on" data-m="index">Index 2025=100</button><button data-m="levels">USD levels</button></div>`:""}
+      <h2>${c.n}. ${c.title}</h2>
+      <p class="sub">${c.sub}</p>
+      <div class="stale" id="stale-${c.key}"></div>
+      <div class="chart" id="chart-${c.key}"></div>
+      <div class="read"><b>How to read it:</b> ${c.read}</div>
+      <footer>
+        <div><b>Latest observation:</b> ${latest || "n/a"}</div>
+        <div><b>Source:</b> ${c.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(" · ")}${c.key==="commodities"&&m.wb_url?` (<a href="${m.wb_url}">file used</a>)`:""}</div>
+        <div><b>Transformation:</b> ${c.tf}</div>
+      </footer>`;
+    g.appendChild(el);
+    if(m.status && m.status!=="ok"){ const s=document.getElementById("stale-"+c.key); s.style.display="block";
+      s.innerHTML = `⚠️ <b>Stale data.</b> The last refresh of this chart failed (${fmtDate((m.failed_utc||"").slice(0,10))}); showing the last good data${m.last_success_utc?` from ${m.last_success_utc.replace("T"," ").slice(0,16)} UTC`:""}. Error: ${m.error}`; }
+    if(c.toggle) el.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>{ commMode=b.dataset.m;
+      el.querySelectorAll(".toggle button").forEach(x=>x.classList.toggle("on",x===b)); render("commodities"); });
+  });
+}
+
+function verdict(){
+  const s = META.charts.rer.stats, z = s.z, gap = s.latest - 100;
+  const zone = z < -1.5 ? "Very undervalued" : z < -0.5 ? "Undervalued" : z <= 0.5 ? "Close to fair value" : z <= 1.5 ? "Overvalued" : "Very overvalued";
+  document.getElementById("v1-big").textContent = `${zone}: RER ${s.latest.toFixed(1)}`;
+  document.getElementById("v1").innerHTML = `In ${monthName(s.end)} the real exchange rate was <b>${Math.abs(gap).toFixed(1)}% ${gap>=0?"above":"below"}</b> its ${s.start.slice(0,4)}–${s.end.slice(0,4)} average (z = ${z.toFixed(2)} standard deviations; higher than ${s.pctile.toFixed(0)}% of months). ${gap>=0?"The peso buys more U.S. goods than usual: it is expensive in real terms.":"The peso buys fewer U.S. goods than usual: it is not overvalued in real terms."} Zones: |z| ≤ 0.5 fair, 0.5–1.5 over/undervalued, &gt; 1.5 very.`;
+  const p = META.charts.policy.latest_value, inf = META.charts.inflation.latest_value, b = META.charts.bonds.latest_value;
+  const carry = p.banxico - p.fed_upper;
+  document.getElementById("v2-big").textContent = `Carry ${carry.toFixed(2)} pp · 10y spread ${b.spread_bp.toFixed(0)} bp`;
+  document.getElementById("v2").innerHTML = `<b>Investing:</b> peso assets pay ${carry.toFixed(2)} pp more than U.S. cash at the short end and ${b.spread_bp.toFixed(0)} bp more at 10 years. ${gap>=0?"With the peso above its real average, part of that premium may be lost to a real depreciation.":"With the peso at or below its real average, a real depreciation is less likely to eat the premium."} <b>Borrowing:</b> peso debt costs ${p.banxico.toFixed(2)}% short / ${b.mbono10.toFixed(2)}% long (government rates) vs ${p.fed_upper.toFixed(2)}% / ${b.ust10.toFixed(2)}% in dollars; dollar debt is cheaper only if the peso does not depreciate by more than the gap.`;
+  const realH = p.banxico - inf.headline, realC = p.banxico - inf.core;
+  const inBand = inf.headline<=4 && inf.core<=4;
+  document.getElementById("v3-big").textContent = `Real rate ${realH.toFixed(2)}% (vs headline)`;
+  document.getElementById("v3").innerHTML = `Target ${p.banxico.toFixed(2)}% minus headline inflation ${inf.headline.toFixed(2)}% = ${realH.toFixed(2)}% real (${realC.toFixed(2)}% using core ${inf.core.toFixed(2)}%). Inflation is ${inBand?"inside":"outside"} the 2%–4% band but ${inf.core>3?"core is still above the 3% target":"core is at or below the 3% target"}. ${realH>2?"A clearly positive real rate leaves room to cut;":"The real rate is already low, which limits further cuts;"} the ${carry.toFixed(2)} pp gap with the Fed is the cushion: cutting it further reduces the carry that supports the peso.`;
+}
+
+async function init(){
+  META = await (await fetch("data/meta.json",{cache:"no-store"})).json();
+  const ok = META.last_successful_refresh_utc;
+  const d = ok ? new Date(ok) : null;
+  document.getElementById("ts-utc").textContent = d ? d.toISOString().replace("T"," ").slice(0,16) : "never";
+  document.getElementById("ts-mty").textContent = d ? d.toLocaleString("sv-SE",{timeZone:"America/Monterrey"}).slice(0,16) : "never";
+  document.getElementById("ts-run").textContent = META.run_utc.replace("T"," ").slice(0,16);
+  if(META.failures && META.failures.length){ const w=document.getElementById("global-warn"); w.style.display="block";
+    w.innerHTML = `⚠️ The latest refresh attempt failed for: <b>${META.failures.join(", ")}</b>. Those charts show the last good data (marked below).`; }
+  const files = ["fx","rer","inflation","policy","bonds","ust10","activity","trade","commodities"];
+  await Promise.all(files.map(async f=>{ DATA[f] = parseCSV(await (await fetch(`data/${f}.csv`,{cache:"no-store"})).text()); }));
+  buildCards(); CHARTS.forEach(c=>render(c.key)); verdict();
+  document.body.dataset.ready = "1";
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>CHARTS.forEach(c=>render(c.key)));
+}
+init().catch(e=>{ document.getElementById("global-warn").style.display="block"; document.getElementById("global-warn").textContent="Could not load data: "+e; });
+</script>
+</body>
+</html>
