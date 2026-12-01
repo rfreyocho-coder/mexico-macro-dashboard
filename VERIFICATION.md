@@ -1,6 +1,6 @@
 # Verification
 
-Run: 2026-12-01 06:08 UTC. Dashboard data from refresh 2026-12-01T06:06:02+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
+Run: 2026-12-01 06:20 UTC. Dashboard data from refresh 2026-12-01T06:16:19+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
 
 | # | Chart | Result | Item | Dashboard | Source | Date | Source URL |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,6 @@ Run: 2026-12-01 06:08 UTC. Dashboard data from refresh 2026-12-01T06:06:02+00:00
 
 - **RER hand check, October 2026.** E = average of 22 daily FIX quotes = 18.433964 MXN/USD (dashboard 18.433964); INPC = 147.026 (dashboard 147.026); CPI-U = 337.511 (dashboard 337.511).  
 RER = 147.026 / (18.433964 × 337.511) = 0.02363129. Full-sample mean of RER = 0.02514372 (418 months). Index = 100 × 0.02363129 / 0.02514372 = **93.9849** vs dashboard **93.9849**.
-- Fed funds upper bound: dashboard 4.0 on 2026-11-30, FRED DFEDTARU 4.0 on 2026-11-30 (match).
+- Fed funds upper bound cross-check skipped: FRED unreachable (ReadTimeout).
 - Spread inputs on 2026-11-19: Mbono 9.28% (Banxico) − UST 10y 5.04% (Treasury, 2026-11-19) = 424.0 bp.
 - Oil mix (Banxico SI744) latest daily: source 81.58 USD/bbl on 25/11/2026, dashboard meta 81.58 (match).

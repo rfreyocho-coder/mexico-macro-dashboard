@@ -1,0 +1,12 @@
+2026-12-01 06:16:19Z INFO refresh started (log refresh_20261201_061619Z.log)
+2026-12-01 06:16:19Z INFO fx          OK  rows=5512  latest={'FIX': '2026-11-30'} no change: source has no new data since last refresh
+2026-12-01 06:16:22Z INFO BLS incremental fetch 2025-2026 merged with 418 stored months
+2026-12-01 06:16:22Z INFO rer         OK  rows=418   latest={'FIX monthly avg': '2026-11-01', 'INPC': '2026-10-01', 'CPI-U': '2026-10-01', 'RER': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-01 06:16:26Z INFO inflation   OK  rows=142   latest={'INPC': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-01 06:16:26Z WARNING Fed page failed (Missing optional dependency 'lxml'.  Use pip or conda to install lxml.); falling back to FRED mirror
+2026-12-01 06:18:45Z ERROR policy      FAIL SourceError: GET failed after 3 tries: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40) -> kept last good data
+2026-12-01 06:18:50Z INFO bonds       OK  rows=4377  latest={'Mbono 10y auction': '2026-11-19', 'UST 10y': '2026-11-30'} no change: source has no new data since last refresh
+2026-12-01 06:18:52Z INFO activity    OK  rows=141   latest={'IGAE': '2026-09-01', 'GDP (quarter start)': '2026-07-01'} no change: source has no new data since last refresh
+2026-12-01 06:18:54Z INFO trade       OK  rows=142   latest={'Trade balance': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-01 06:18:54Z INFO commodities OK  rows=143   latest={'Oil mix (daily)': '2026-11-25', 'Oil mix (monthly avg)': '2026-11-01', 'Silver': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-01 06:18:54Z ERROR refresh finished with 1 failed source group(s): ['policy'] -> exit 1
