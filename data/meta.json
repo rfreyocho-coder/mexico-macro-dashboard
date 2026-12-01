@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-01T06:06:02+00:00",
+ "run_utc": "2026-12-01T06:09:30+00:00",
  "charts": {
   "fx": {
    "latest": {
@@ -10,7 +10,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 5512,
    "changed": false
   },
@@ -36,7 +36,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 418,
    "changed": false
   },
@@ -50,7 +50,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 142,
    "changed": false
   },
@@ -63,11 +63,12 @@
     "banxico": 6.25,
     "fed_upper": 4.0
    },
-   "status": "ok",
-   "error": "",
+   "status": "stale",
+   "error": "SourceError: GET failed after 3 tries: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)",
    "last_success_utc": "2026-12-01T06:06:02+00:00",
    "rows": 113,
-   "changed": false
+   "changed": false,
+   "failed_utc": "2026-12-01T06:09:30+00:00"
   },
   "bonds": {
    "latest": {
@@ -81,7 +82,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 4377,
    "changed": false
   },
@@ -96,7 +97,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 141,
    "changed": false
   },
@@ -110,7 +111,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 142,
    "changed": false
   },
@@ -127,11 +128,13 @@
    "wb_url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-01T06:06:02+00:00",
+   "last_success_utc": "2026-12-01T06:09:30+00:00",
    "rows": 143,
    "changed": false
   }
  },
  "last_successful_refresh_utc": "2026-12-01T06:06:02+00:00",
- "failures": []
+ "failures": [
+  "policy"
+ ]
 }
