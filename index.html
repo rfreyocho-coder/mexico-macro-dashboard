@@ -163,11 +163,12 @@ const DRAW = {
  rer(){ const d=pair(DATA.rer,"rer"), s=META.charts.rer.stats;
   return [[{x:d.x,y:d.y,type:"scatter",mode:"lines",name:"RER index",line:{color:css("--mx"),width:1.8},hovertemplate:"%{y:.1f}<extra>RER (mean = 100)</extra>"},
            {x:[s.max_date],y:[s.max],mode:"markers+text",type:"scatter",name:"Max",marker:{color:css("--neg"),size:9},text:[`Max ${s.max.toFixed(1)} (${monthName(s.max_date)})`],textposition:"top right",hoverinfo:"skip",showlegend:false},
-           {x:[s.min_date],y:[s.min],mode:"markers+text",type:"scatter",name:"Min",marker:{color:css("--us"),size:9},text:[`Min ${s.min.toFixed(1)} (${monthName(s.min_date)})`],textposition:"bottom right",hoverinfo:"skip",showlegend:false}],
+           {x:[s.min_date],y:[s.min],mode:"markers+text",type:"scatter",name:"Min",marker:{color:css("--us"),size:9},text:[`Min ${s.min.toFixed(1)} (${monthName(s.min_date)})`],textposition:"bottom right",hoverinfo:"skip",showlegend:false},
+           {x:[d.x.at(-1)],y:[d.y.at(-1)],mode:"markers+text",type:"scatter",name:"Latest",marker:{color:css("--ink"),size:9},text:[`Latest ${d.y.at(-1).toFixed(1)}<br>(${monthName(d.x.at(-1))})`],textposition:"middle right",cliponaxis:false,hoverinfo:"skip",showlegend:false}],
           baseLayout({showlegend:false, yaxis:{...baseLayout().yaxis,title:{text:"Index, sample mean = 100"}},
+           xaxis:{...baseLayout().xaxis, range:[d.x[0], (+d.x.at(-1).slice(0,4)+5)+d.x.at(-1).slice(4)]},
            shapes:[{type:"line",xref:"paper",x0:0,x1:1,y0:100,y1:100,line:{color:css("--muted"),dash:"dash",width:1.2}}],
-           annotations:[{xref:"paper",x:0.30,y:100,yanchor:"top",xanchor:"left",text:"Sample mean = 100 (above = peso overvalued)",showarrow:false,bgcolor:css("--card"),font:{size:11,color:css("--muted")}},
-                        {x:d.x.at(-1),y:d.y.at(-1),text:`Latest ${d.y.at(-1).toFixed(1)}`,showarrow:true,arrowhead:0,ax:-30,ay:45,bgcolor:css("--card"),font:{size:11}}]})]; },
+           annotations:[{xref:"paper",x:0.675,y:100,yanchor:"bottom",xanchor:"center",text:"Sample mean = 100",showarrow:false,font:{size:11,color:css("--muted")}}]})]; },
  inflation(){ const h=pair(DATA.inflation,"headline_yoy"), c=pair(DATA.inflation,"core_yoy");
   return [[{x:h.x,y:h.y,type:"scatter",mode:"lines",name:"Headline",line:{color:css("--mx"),width:2},hovertemplate:"%{y:.2f}%<extra>Headline</extra>"},
            {x:c.x,y:c.y,type:"scatter",mode:"lines",name:"Core",line:{color:css("--c3"),width:2},hovertemplate:"%{y:.2f}%<extra>Core</extra>"}],
