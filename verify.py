@@ -13,7 +13,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -45,7 +45,7 @@ def bmx(series: str, start: str | None = None, end: str | None = None) -> tuple[
 def bmx_last(series: str) -> tuple[list, str]:
     """Latest numeric observation (Banxico marks missing days as 'N/E')."""
     end = datetime.now(timezone.utc).date()
-    d, url = bmx(series, (end - pd.Timedelta(days=120)).isoformat(), end.isoformat())
+    d, url = bmx(series, (end - timedelta(days=120)).isoformat(), end.isoformat())
     d = [x for x in d if re.fullmatch(r"-?[0-9.,]+", x["dato"])]
     return [d[-1]], url
 

@@ -283,7 +283,7 @@ def validate(name: str, s: pd.Series, lo: float, hi: float, start: str) -> None:
     bad = s[(s < lo) | (s > hi)]
     if len(bad):
         raise SourceError(f"{name}: {len(bad)} values outside [{lo}, {hi}], e.g. {bad.index[0].date()}={bad.iloc[0]}")
-    if s.index[0] > pd.Timestamp(start) + pd.Timedelta(days=400):
+    if s.index[0] > pd.Timestamp(start) + pd.DateOffset(days=400):
         raise SourceError(f"{name}: history starts {s.index[0].date()}, expected about {start}")
     age = (pd.Timestamp(datetime.now(MTY).date()) - s.index[-1]).days
     lag = MAX_AGE[name]
