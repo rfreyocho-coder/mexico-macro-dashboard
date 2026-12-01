@@ -1,6 +1,6 @@
 """Serve the dashboard locally and save a full-page screenshot with Playwright.
 
-Usage: python screenshot.py [output.png]   (default: screenshot.png)
+Usage: python screenshot.py [output.png] [URL]   (default: screenshot.png of the local copy; pass the live URL to capture GitHub Pages)
 Fails (exit 1) if the page logs a JS error or the charts do not render.
 """
 import functools
@@ -22,7 +22,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 handler = functools.partial(Quiet, directory=str(ROOT))
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-url = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+url = sys.argv[2] if len(sys.argv) > 2 else f"http://127.0.0.1:{srv.server_address[1]}/index.html"
 
 errors = []
 with sync_playwright() as p:
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT), full_page=True)
     b.close()
 srv.shutdown()
-print(f"charts rendered: {n}/8 | {stamp.strip()} | saved {OUT.name}")
+print(f"{url} | charts rendered: {n}/8 | {stamp.strip()} | saved {OUT.name}")
 if errors or n != 8:
     print("ERRORS:", errors)
     sys.exit(1)
