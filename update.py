@@ -70,6 +70,7 @@ INEGI_TRADE = "897"       # Goods trade balance, original, USD millions, monthly
 BLS_CPI = "CUUR0000SA0"   # CPI-U, U.S. city average, all items, NSA, 1982-84 = 100
 FRED_UPPER = "DFEDTARU"   # Fed funds target range upper limit (from 2008-12-16)
 FRED_SINGLE = "DFEDTAR"   # Fed funds single target (until 2008-12-15)
+FOMC_PAGE = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"   # primary source for the Fed line
 
 # Maximum acceptable age (days) of the latest observation, given each release lag
 MAX_AGE = {"fix": 10, "rer": 75, "inflation": 75, "policy": 10, "fed": 10,
@@ -146,20 +147,35 @@ def inegi(ind: str) -> pd.Series:
 
 
 def bls_cpi(start_year: int = 1990) -> pd.Series:
-    """BLS public API v1 (no key, max 10 years per call)."""
+    """BLS public API (v1 without key: 25 calls/day/IP, 10 years per call; v2 if BLS_API_KEY is set).
+
+    Incremental: if data/rer.csv already holds CPI-U history, only the last two years are
+    requested (one call) and merged with the stored values (CPI-U NSA is not revised).
+    """
     now = datetime.now(timezone.utc).year
+    key = os.environ.get("BLS_API_KEY", "").strip()
+    url = BLS_API.replace("/v1/", "/v2/") if key else BLS_API
+    stored = pd.Series(dtype=float)
+    if (DATA / "rer.csv").exists():
+        old = pd.read_csv(DATA / "rer.csv", parse_dates=["date"])
+        stored = pd.Series(old["CPI_US"].values, index=old["date"]).dropna()
+    first = now - 1 if len(stored) > 300 else start_year
     out = {}
-    for y0 in range(start_year, now + 1, 10):
-        y1 = min(y0 + 9, now)
-        r = requests.post(BLS_API, json={"seriesid": [BLS_CPI], "startyear": str(y0), "endyear": str(y1)},
-                          headers=UA, timeout=HTTP_TIMEOUT)
-        j = r.json()
+    for y0 in range(first, now + 1, 10):
+        body = {"seriesid": [BLS_CPI], "startyear": str(y0), "endyear": str(min(y0 + 9, now))}
+        if key:
+            body["registrationkey"] = key
+        j = requests.post(url, json=body, headers=UA, timeout=HTTP_TIMEOUT).json()
         if j.get("status") != "REQUEST_SUCCEEDED":
             raise SourceError(f"BLS: {j.get('message')}")
         for d in j["Results"]["series"][0]["data"]:
             if d["period"].startswith("M") and d["period"] != "M13" and d["value"] not in ("-", ""):
                 out[pd.Timestamp(int(d["year"]), int(d["period"][1:]), 1)] = float(d["value"])
-    return pd.Series(out).sort_index()
+    new = pd.Series(out)
+    merged = pd.concat([stored[~stored.index.isin(new.index)], new]).sort_index()
+    if first != start_year:
+        log.info("BLS incremental fetch %s-%s merged with %d stored months", first, now, len(stored))
+    return merged
 
 
 def treasury_10y(start_year: int) -> pd.Series:
@@ -174,6 +190,40 @@ def fred(series_id: str) -> pd.Series:
     df = pd.read_csv(io.StringIO(get(FRED_CSV.format(id=series_id)).text))
     s = pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values, index=pd.to_datetime(df.iloc[:, 0]))
     return s.dropna().sort_index()
+
+
+def fomc_upper(start_year: int = 2007) -> pd.Series:
+    """Fed funds target (upper limit of the range) at every FOMC change, from federalreserve.gov.
+
+    The page lists each change under a year heading; 'Level (%)' is '3.75-4.00' or a single
+    target such as '4.25'. Returns a step series of change dates plus today's date.
+    """
+    html = get(FOMC_PAGE).text
+    out = {}
+    for year, table in re.findall(r"<h4>(\d{4})</h4>(?:(?!<h4).)*?(<table.*?</table>)", html, flags=re.S):
+        if int(year) < start_year:
+            continue
+        df = pd.read_html(io.StringIO(table))[0]
+        for _, row in df.iterrows():
+            day = re.sub(r"[^A-Za-z0-9 ]", "", str(row["Date"])).strip()
+            level = re.findall(r"\d+(?:\.\d+)?", str(row["Level (%)"]))
+            if level:
+                out[pd.to_datetime(f"{day} {year}", format="%B %d %Y")] = float(level[-1])
+    s = pd.Series(out).sort_index()
+    if len(s) < 20:
+        raise SourceError(f"FOMC page: only {len(s)} decisions parsed")
+    today = pd.Timestamp(datetime.now(MTY).date())
+    s.loc[today] = s.iloc[-1]                 # level in force today
+    return s
+
+
+def fed_upper() -> tuple[pd.Series, str]:
+    try:
+        return fomc_upper(), "federalreserve.gov"
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Fed page failed (%s); falling back to FRED mirror", str(exc)[:120])
+        upper, single = fred(FRED_UPPER), fred(FRED_SINGLE)
+        return pd.concat([single[single.index < upper.index[0]], upper]), "FRED"
 
 
 def worldbank_silver() -> tuple[pd.Series, str]:
@@ -297,13 +347,15 @@ def build_inflation():
 def build_policy():
     mx = banxico(BX_TARGET, "2008-01-01")
     validate("policy", mx, 0, 30, "2008-01-21")
-    upper = fred(FRED_UPPER)
-    single = fred(FRED_SINGLE)
-    us = pd.concat([single[single.index < upper.index[0]], upper]).loc["2008-01-01":]
+    us_all, fed_src = fed_upper()
+    us = us_all.loc["2008-01-01":]
+    us.loc[pd.Timestamp("2008-01-01")] = us_all.loc[:"2008-01-01"].iloc[-1]   # level in force on 1 Jan 2008
+    us = us.sort_index()
     validate("fed", us, 0, 25, "2008-01-01")
     df = pd.concat({"banxico_target": step_points(mx), "fed_upper": step_points(us)}, axis=1)
     df = df.reset_index().rename(columns={"index": "date"})
-    return df, {"latest": {"Banxico target": d(mx.index[-1]), "Fed funds upper": d(us.index[-1])},
+    return df, {"fed_source": fed_src,
+                "latest": {"Banxico target": d(mx.index[-1]), "Fed funds upper": d(us.index[-1])},
                 "latest_value": {"banxico": mx.iloc[-1], "fed_upper": us.iloc[-1]}}
 
 

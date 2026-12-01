@@ -62,9 +62,12 @@ def inegi_obs(ind: str) -> tuple[dict, str]:
 
 def bls(year: int) -> tuple[dict, str]:
     url = "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0"
-    r = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/",
-                      json={"seriesid": ["CUUR0000SA0"], "startyear": str(year), "endyear": str(year)},
-                      headers=UA, timeout=60)
+    key = tok("BLS_API_KEY")
+    body = {"seriesid": ["CUUR0000SA0"], "startyear": str(year), "endyear": str(year)}
+    if key:
+        body["registrationkey"] = key
+    r = requests.post(f"https://api.bls.gov/publicAPI/{'v2' if key else 'v1'}/timeseries/data/",
+                      json=body, headers=UA, timeout=60)
     return {d["period"]: float(d["value"]) for d in r.json()["Results"]["series"][0]["data"]}, url
 
 
@@ -127,12 +130,15 @@ def run() -> None:
     last_bx = pol.dropna(subset=["banxico_target"]).iloc[-1]
     check(4, "Banxico target rate", "target rate %", last_bx["banxico_target"], float(d[0]["dato"]),
           pd.to_datetime(d[0]["fecha"], format="%d/%m/%Y").date().isoformat(), url, 1e-9)
-    fred = pd.read_csv(io.StringIO(requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU",
-                                                headers=UA, timeout=60).text))
     last_fed = pol.dropna(subset=["fed_upper"]).iloc[-1]
-    notes.append(f"Fed funds upper bound: dashboard {last_fed['fed_upper']} on {last_fed['date'].date()}, "
-                 f"FRED DFEDTARU {fred.iloc[-1, 1]} on {fred.iloc[-1, 0]} "
-                 f"({'match' if abs(last_fed['fed_upper'] - float(fred.iloc[-1, 1])) < 1e-9 else 'MISMATCH'}).")
+    try:   # cross-check the Fed-page level against the FRED mirror (independent dataset)
+        fred = pd.read_csv(io.StringIO(requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU",
+                                                    headers=UA, timeout=60).text))
+        notes.append(f"Fed funds upper bound: dashboard {last_fed['fed_upper']} on {last_fed['date'].date()}, "
+                     f"FRED DFEDTARU {fred.iloc[-1, 1]} on {fred.iloc[-1, 0]} "
+                     f"({'match' if abs(last_fed['fed_upper'] - float(fred.iloc[-1, 1])) < 1e-9 else 'MISMATCH'}).")
+    except Exception as exc:  # noqa: BLE001
+        notes.append(f"Fed funds upper bound cross-check skipped: FRED unreachable ({type(exc).__name__}).")
 
     # 5 Bonds: latest auction spread, recomputed from Banxico + Treasury directly
     d, url = bmx_last("SF44071")

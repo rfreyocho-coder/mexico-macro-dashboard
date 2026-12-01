@@ -27,6 +27,7 @@ jobs:
         env:
           BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
           INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}   # optional
         run: |
           set +e
           python update.py
@@ -35,15 +36,23 @@ jobs:
         id: tests
         continue-on-error: true
         run: python -m pytest -q test_data.py
+      - name: Independent verification (writes VERIFICATION.md)
+        id: verify
+        continue-on-error: true
+        env:
+          BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+          INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: python verify.py
       - name: Commit data and log (GitHub Pages redeploys on push)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data logs
+          git add data logs VERIFICATION.md
           git commit -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ) (update exit ${{ steps.update.outputs.code }})" || echo "nothing to commit"
           git push
       - name: Fail the run if a source failed or tests failed
-        if: steps.update.outputs.code != '0' || steps.tests.outcome == 'failure'
+        if: steps.update.outputs.code != '0' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'
         run: |
-          echo "::error::update.py exit=${{ steps.update.outputs.code }}, tests=${{ steps.tests.outcome }} - see the refresh log above"
+          echo "::error::update.py exit=${{ steps.update.outputs.code }}, tests=${{ steps.tests.outcome }}, verify=${{ steps.verify.outcome }} - see the refresh log above"
           exit 1
