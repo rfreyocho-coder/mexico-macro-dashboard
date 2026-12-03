@@ -1,17 +1,17 @@
 {
- "run_utc": "2026-12-02T15:43:16+00:00",
+ "run_utc": "2026-12-03T20:14:54+00:00",
  "charts": {
   "fx": {
    "latest": {
-    "FIX": "2026-12-01"
+    "FIX": "2026-12-03"
    },
    "latest_value": {
-    "FIX": 19.6533
+    "FIX": 19.6772
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
-   "rows": 5513,
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
+   "rows": 5515,
    "changed": true
   },
   "rer": {
@@ -36,7 +36,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
    "rows": 418,
    "changed": false
   },
@@ -50,15 +50,15 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
    "rows": 142,
    "changed": false
   },
   "policy": {
    "fed_source": "federalreserve.gov",
    "latest": {
-    "Banxico target": "2026-12-02",
-    "Fed funds upper": "2026-12-02"
+    "Banxico target": "2026-12-03",
+    "Fed funds upper": "2026-12-03"
    },
    "latest_value": {
     "banxico": 6.25,
@@ -66,7 +66,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
    "rows": 110,
    "changed": true
   },
@@ -85,7 +85,7 @@
    "last_success_utc": "2026-12-01T06:23:40+00:00",
    "rows": 4377,
    "changed": false,
-   "failed_utc": "2026-12-02T15:43:16+00:00"
+   "failed_utc": "2026-12-03T20:14:54+00:00"
   },
   "activity": {
    "latest": {
@@ -98,7 +98,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
    "rows": 141,
    "changed": false
   },
@@ -112,7 +112,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
    "rows": 142,
    "changed": false
   },
@@ -120,18 +120,18 @@
    "latest": {
     "Oil mix (daily)": "2026-11-25",
     "Oil mix (monthly avg)": "2026-11-01",
-    "Silver": "2026-10-01"
+    "Silver": "2026-11-01"
    },
    "latest_value": {
     "oil_daily": 81.58,
-    "silver": 57.0
+    "silver": 47.4
    },
    "wb_url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-02T15:43:16+00:00",
+   "last_success_utc": "2026-12-03T20:14:54+00:00",
    "rows": 143,
-   "changed": false
+   "changed": true
   }
  },
  "last_successful_refresh_utc": "2026-12-01T06:23:40+00:00",
