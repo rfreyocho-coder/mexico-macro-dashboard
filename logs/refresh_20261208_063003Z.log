@@ -1,0 +1,11 @@
+2026-12-08 06:30:03Z INFO refresh started (log refresh_20261208_063003Z.log)
+2026-12-08 06:30:03Z INFO fx          OK  rows=5517  latest={'FIX': '2026-12-07'} NEW/REVISED DATA
+2026-12-08 06:30:06Z INFO BLS incremental fetch 2025-2026 merged with 418 stored months
+2026-12-08 06:30:06Z INFO rer         OK  rows=418   latest={'FIX monthly avg': '2026-11-01', 'INPC': '2026-10-01', 'CPI-U': '2026-10-01', 'RER': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-08 06:30:09Z INFO inflation   OK  rows=142   latest={'INPC': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-08 06:30:10Z INFO policy      OK  rows=110   latest={'Banxico target': '2026-12-08', 'Fed funds upper': '2026-12-08'} NEW/REVISED DATA
+2026-12-08 06:30:13Z INFO bonds       OK  rows=4382  latest={'Mbono 10y auction': '2026-11-19', 'UST 10y': '2026-12-07'} NEW/REVISED DATA
+2026-12-08 06:30:15Z INFO activity    OK  rows=141   latest={'IGAE': '2026-09-01', 'GDP (quarter start)': '2026-07-01'} no change: source has no new data since last refresh
+2026-12-08 06:30:16Z INFO trade       OK  rows=142   latest={'Trade balance': '2026-10-01'} no change: source has no new data since last refresh
+2026-12-08 06:30:17Z INFO commodities OK  rows=144   latest={'Oil mix (daily)': '2026-12-03', 'Oil mix (monthly avg)': '2026-12-01', 'Silver': '2026-11-01'} no change: source has no new data since last refresh
+2026-12-08 06:30:17Z INFO refresh finished OK: all 8 charts updated (last successful refresh 2026-12-08 06:30:03 UTC / 2026-12-08 00:30:03 Monterrey)
