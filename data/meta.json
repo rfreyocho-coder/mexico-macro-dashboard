@@ -1,23 +1,23 @@
 {
- "run_utc": "2026-12-09T04:12:04+00:00",
+ "run_utc": "2026-12-10T08:26:36+00:00",
  "charts": {
   "fx": {
    "latest": {
-    "FIX": "2026-12-08"
+    "FIX": "2026-12-09"
    },
    "latest_value": {
-    "FIX": 19.9158
+    "FIX": 19.759
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
-   "rows": 5518,
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
+   "rows": 5519,
    "changed": true
   },
   "rer": {
    "latest": {
     "FIX monthly avg": "2026-11-01",
-    "INPC": "2026-10-01",
+    "INPC": "2026-11-01",
     "CPI-U": "2026-10-01",
     "RER": "2026-10-01"
    },
@@ -36,54 +36,54 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
    "rows": 418,
    "changed": false
   },
   "inflation": {
    "latest": {
-    "INPC": "2026-10-01"
+    "INPC": "2026-11-01"
    },
    "latest_value": {
-    "headline": 3.75,
-    "core": 3.8
+    "headline": 3.88,
+    "core": 3.65
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
-   "rows": 142,
-   "changed": false
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
+   "rows": 143,
+   "changed": true
   },
   "policy": {
    "fed_source": "federalreserve.gov",
    "latest": {
-    "Banxico target": "2026-12-08",
-    "Fed funds upper": "2026-12-08"
+    "Banxico target": "2026-12-10",
+    "Fed funds upper": "2026-12-10"
    },
    "latest_value": {
     "banxico": 6.25,
-    "fed_upper": 4.0
+    "fed_upper": 4.25
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
    "rows": 110,
-   "changed": false
+   "changed": true
   },
   "bonds": {
    "latest": {
     "Mbono 10y auction": "2026-11-19",
-    "UST 10y": "2026-12-08"
+    "UST 10y": "2026-12-09"
    },
    "latest_value": {
     "mbono10": 9.28,
-    "ust10": 5.01,
+    "ust10": 4.92,
     "spread_bp": 424.0
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
-   "rows": 4383,
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
+   "rows": 4384,
    "changed": true
   },
   "activity": {
@@ -97,7 +97,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
    "rows": 141,
    "changed": false
   },
@@ -111,7 +111,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
    "rows": 142,
    "changed": false
   },
@@ -128,11 +128,11 @@
    "wb_url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-09T04:12:04+00:00",
+   "last_success_utc": "2026-12-10T08:26:36+00:00",
    "rows": 144,
    "changed": false
   }
  },
- "last_successful_refresh_utc": "2026-12-09T04:12:04+00:00",
+ "last_successful_refresh_utc": "2026-12-10T08:26:36+00:00",
  "failures": []
 }
