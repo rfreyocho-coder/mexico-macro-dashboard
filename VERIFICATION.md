@@ -1,14 +1,14 @@
 # Verification
 
-Run: 2026-12-11 09:50 UTC. Dashboard data from refresh 2026-12-11T09:49:05+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
+Run: 2026-12-12 10:14 UTC. Dashboard data from refresh 2026-12-12T10:13:07+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
 
 | # | Chart | Result | Item | Dashboard | Source | Date | Source URL |
 |---|---|---|---|---|---|---|---|
-| 1 | USD/MXN FIX | **PASS** | FIX, MXN per USD | 19.8703 | 19.8703 | 2026-12-10 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/2026-08-13/2026-12-11 |
+| 1 | USD/MXN FIX | **PASS** | FIX, MXN per USD | 19.9222 | 19.9222 | 2026-12-11 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/2026-08-14/2026-12-12 |
 | 2 | Real exchange rate | **PASS** | RER index (mean=100), recomputed by hand | 92.4910 | 92.4910 | 2026-11 | Banxico SF43718 + INEGI 910392 + BLS CUUR0000SA0 |
 | 3 | Headline inflation | **PASS** | INPC YoY % | 3.8770 | 3.8775 | 2026-11 | https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/910392/es/00/false/BIE-BISE/2.0/{INEGI_TOKEN}?type=json |
-| 4 | Banxico target rate | **PASS** | target rate % | 6.2500 | 6.2500 | 2026-12-11 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF61745/datos/2026-08-13/2026-12-11 |
-| 5 | Mbono 10y spread vs UST | **PASS** | spread, bp | 424.0000 | 424.0000 | 2026-11-19 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF44071/datos/2026-08-13/2026-12-11 ; https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv |
+| 4 | Banxico target rate | **PASS** | target rate % | 6.2500 | 6.2500 | 2026-12-12 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF61745/datos/2026-08-14/2026-12-12 |
+| 5 | Mbono 10y spread vs UST | **PASS** | spread, bp | 424.0000 | 424.0000 | 2026-11-19 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF44071/datos/2026-08-14/2026-12-12 ; https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv |
 | 6 | IGAE | **PASS** | IGAE YoY % | 3.0180 | 3.0177 | 2026-09 | https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/737121/es/00/false/BIE-BISE/2.0/{INEGI_TOKEN}?type=json |
 | 7 | Goods trade balance | **PASS** | USD millions | 298.2000 | 298.2390 | 2026-10 | https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/897/es/00/false/BIE-BISE/2.0/{INEGI_TOKEN}?type=json |
 | 8 | Silver (World Bank) | **PASS** | USD per troy oz | 47.4000 | 47.4000 | 2026-11 | https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx |
@@ -19,4 +19,4 @@ Run: 2026-12-11 09:50 UTC. Dashboard data from refresh 2026-12-11T09:49:05+00:00
 RER = 148.176 / (18.964263 × 336.040) = 0.02325150. Full-sample mean of RER = 0.02513921 (419 months). Index = 100 × 0.02325150 / 0.02513921 = **92.4910** vs dashboard **92.4910**.
 - Fed funds upper bound cross-check skipped: FRED unreachable (ReadTimeout).
 - Spread inputs on 2026-11-19: Mbono 9.28% (Banxico) − UST 10y 5.04% (Treasury, 2026-11-19) = 424.0 bp.
-- Oil mix (Banxico SI744) latest daily: source 75.82 USD/bbl on 03/12/2026, dashboard meta 75.82 (match).
+- Oil mix (Banxico SI744) latest daily: source 72.45 USD/bbl on 10/12/2026, dashboard meta 72.45 (match).
