@@ -1,17 +1,17 @@
 {
- "run_utc": "2026-12-16T08:57:55+00:00",
+ "run_utc": "2026-12-17T00:59:00+00:00",
  "charts": {
   "fx": {
    "latest": {
-    "FIX": "2026-12-15"
+    "FIX": "2026-12-16"
    },
    "latest_value": {
-    "FIX": 19.8737
+    "FIX": 19.966
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
-   "rows": 5523,
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
+   "rows": 5524,
    "changed": true
   },
   "rer": {
@@ -36,7 +36,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
    "rows": 419,
    "changed": false
   },
@@ -50,7 +50,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
    "rows": 143,
    "changed": false
   },
@@ -66,24 +66,24 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
    "rows": 111,
-   "changed": true
+   "changed": false
   },
   "bonds": {
    "latest": {
     "Mbono 10y auction": "2026-11-19",
-    "UST 10y": "2026-12-15"
+    "UST 10y": "2026-12-16"
    },
    "latest_value": {
     "mbono10": 9.28,
-    "ust10": 4.84,
+    "ust10": 4.9,
     "spread_bp": 424.0
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
-   "rows": 4388,
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
+   "rows": 4389,
    "changed": true
   },
   "activity": {
@@ -97,7 +97,7 @@
    },
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
    "rows": 141,
    "changed": false
   },
@@ -114,7 +114,7 @@
    "last_success_utc": "2026-12-15T14:45:02+00:00",
    "rows": 142,
    "changed": false,
-   "failed_utc": "2026-12-16T08:57:55+00:00"
+   "failed_utc": "2026-12-17T00:59:00+00:00"
   },
   "commodities": {
    "latest": {
@@ -129,7 +129,7 @@
    "wb_url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
    "status": "ok",
    "error": "",
-   "last_success_utc": "2026-12-16T08:57:55+00:00",
+   "last_success_utc": "2026-12-17T00:59:00+00:00",
    "rows": 144,
    "changed": false
   }
