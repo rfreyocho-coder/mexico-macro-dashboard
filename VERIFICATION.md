@@ -1,10 +1,10 @@
 # Verification
 
-Run: 2026-12-22 01:42 UTC. Dashboard data from refresh 2026-12-22T01:41:16+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
+Run: 2026-12-22 23:56 UTC. Dashboard data from refresh 2026-12-22T23:55:08+00:00 UTC. Each source value was fetched directly from the original API or file by `verify.py` (independent HTTP code, not the pipeline). Tokens are omitted from URLs.
 
 | # | Chart | Result | Item | Dashboard | Source | Date | Source URL |
 |---|---|---|---|---|---|---|---|
-| 1 | USD/MXN FIX | **PASS** | FIX, MXN per USD | 19.9452 | 19.9452 | 2026-12-21 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/2026-08-24/2026-12-22 |
+| 1 | USD/MXN FIX | **PASS** | FIX, MXN per USD | 19.9640 | 19.9640 | 2026-12-22 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/2026-08-24/2026-12-22 |
 | 2 | Real exchange rate | **PASS** | RER index (mean=100), recomputed by hand | 92.4910 | 92.4910 | 2026-11 | Banxico SF43718 + INEGI 910392 + BLS CUUR0000SA0 |
 | 3 | Headline inflation | **PASS** | INPC YoY % | 3.8770 | 3.8775 | 2026-11 | https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/910392/es/00/false/BIE-BISE/2.0/{INEGI_TOKEN}?type=json |
 | 4 | Banxico target rate | **PASS** | target rate % | 6.2500 | 6.2500 | 2026-12-22 | https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF61745/datos/2026-08-24/2026-12-22 |
