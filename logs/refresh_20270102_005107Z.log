@@ -1,0 +1,11 @@
+2027-01-02 00:51:07Z INFO refresh started (log refresh_20270102_005107Z.log)
+2027-01-02 00:51:07Z INFO fx          OK  rows=5534  latest={'FIX': '2026-12-31'} no change: source has no new data since last refresh
+2027-01-02 00:51:11Z INFO BLS incremental fetch 2026-2027 merged with 419 stored months
+2027-01-02 00:51:11Z INFO rer         OK  rows=419   latest={'FIX monthly avg': '2026-12-01', 'INPC': '2026-11-01', 'CPI-U': '2026-11-01', 'RER': '2026-11-01'} no change: source has no new data since last refresh
+2027-01-02 00:51:14Z INFO inflation   OK  rows=143   latest={'INPC': '2026-11-01'} no change: source has no new data since last refresh
+2027-01-02 00:51:15Z INFO policy      OK  rows=111   latest={'Banxico target': '2027-01-01', 'Fed funds upper': '2027-01-01'} NEW/REVISED DATA
+2027-01-02 00:51:36Z ERROR bonds       FAIL SourceError: GET failed after 3 tries: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?type=daily_treasury_yield_curve&field_tdr_date_value=2 -> kept last good data
+2027-01-02 00:51:38Z INFO activity    OK  rows=142   latest={'IGAE': '2026-10-01', 'GDP (quarter start)': '2026-07-01'} no change: source has no new data since last refresh
+2027-01-02 00:51:39Z INFO trade       OK  rows=143   latest={'Trade balance': '2026-11-01'} no change: source has no new data since last refresh
+2027-01-02 00:52:13Z INFO commodities OK  rows=144   latest={'Oil mix (daily)': '2026-12-24', 'Oil mix (monthly avg)': '2026-12-01', 'Silver': '2026-11-01'} no change: source has no new data since last refresh
+2027-01-02 00:52:13Z ERROR refresh finished with 1 failed source group(s): ['bonds'] -> exit 1
